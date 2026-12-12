@@ -35,3 +35,14 @@ end
         end
     end
 end
+
+@testset "Layout axis" begin
+    @testset "ticklabeloverflow" begin
+        axis = PlotLayoutAxis(xy = "y", index = 2, ticklabeloverflow = "allow")
+        @test Dict(axis) == Dict(:yaxis2 => Dict{Symbol, Any}(:ticklabeloverflow => "allow"))
+
+        layout = PlotLayout(xaxis = [PlotLayoutAxis(ticklabeloverflow = "hide past domain")])
+        @test render(layout)[:xaxis] == Dict{Symbol, Any}(:ticklabeloverflow => "hide past domain")
+        @test occursin("\"ticklabeloverflow\":\"hide past domain\"", json(render(layout)))
+    end
+end
