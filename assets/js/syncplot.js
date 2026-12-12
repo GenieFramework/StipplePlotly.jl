@@ -68,9 +68,15 @@ function watchGraphDiv(gd, model, prefix) {
         model[prefix + '_hover'] = {}
     })
 
+    // A click on a data point fires plotly_click before the DOM click;
+    // the DOM handler adds the cursor to these points instead of replacing them.
+    var pointClick = null
     gd.on("plotly_click", function (data) {
         var filteredEventData = filterEventData(gd, data, 'click')
-        if (!filteredEventData.isNil) { model[prefix + '_click'] = filteredEventData.out }
+        if (!filteredEventData.isNil) {
+            pointClick = filteredEventData.out
+            model[prefix + '_click'] = pointClick
+        }
     })
 
     gd.on("plotly_relayout", function (data) {
@@ -80,7 +86,8 @@ function watchGraphDiv(gd, model, prefix) {
 
     gd.onclick = function (event) {
         cursor = eventToCursor(event)
-        if (cursor) { model[prefix + '_click'] = cursor }
+        if (cursor) { model[prefix + '_click'] = Object.assign({}, pointClick, cursor) }
+        pointClick = null
     }
 
     gd.onmousemove = function (event) {
