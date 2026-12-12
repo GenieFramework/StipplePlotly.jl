@@ -612,6 +612,7 @@ Base.@kwdef mutable struct PlotLayoutAxis
   tickfont::Union{Font,Nothing} = nothing
   tickformat::Union{String,Nothing} = nothing
   ticklabelmode::Union{String,Nothing} = nothing
+  ticklabeloverflow::Union{String,Nothing} = nothing
   ticklabelposition::Union{String,Nothing} = nothing
   ticklen::Union{Int,Nothing} = nothing
   tickmode::Union{String,Nothing} = nothing
@@ -665,7 +666,7 @@ function Base.Dict(la::PlotLayoutAxis, xy::String = "")
     :minexponent, :mirror, :nticks, :overlaying, :position, :range, :rangemode, :scaleanchor,
     :scaleratio, :showdividers, :showexponent, :showgrid, :showline, :showspikes, :showticklabels,
     :side, :spikecolor, :spikedash, :spikemode, :spikesnap, :spikethickness, :tick0, :tickangle,
-    :tickcolor, :tickfont, :tickformat, :ticklabelmode, :ticklabelposition, :ticklen, :tickmode,
+    :tickcolor, :tickfont, :tickformat, :ticklabelmode, :ticklabeloverflow, :ticklabelposition, :ticklen, :tickmode,
     :tickprefix, :ticks, :tickson, :ticksuffix, :ticktext, :tickvals, :tickwidth, :title, :type,
     :visible, :zeroline, :zerolinecolor, :zerolinewidth])
   k = Symbol(isempty(xy) ? la.xy : xy, "axis", la.index > 1 ? "$(la.index)" : "")
