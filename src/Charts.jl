@@ -13,14 +13,14 @@ using .Layouts
 
 @reexport using .Layouts:PlotLayoutMapbox, MCenter, GeoProjection, PRotation,
                         PlotLayoutGeo, PlotLayout, PlotAnnotation, ErrorBar, Font,
-                        ColorBar, PlotLayoutGrid, PlotLayoutAxis, PlotLayoutTitle, PlotLayoutLegend
+                        ColorBar, PlotLayoutGrid, PlotLayoutAxis, PlotLayoutColorAxis, PlotLayoutTitle, PlotLayoutLegend
 
 using .Layouts:optionals!
 
 import Stipple.Genie.Renderer.Html: HTMLString, normal_element, register_normal_element
 
 export PlotLayout, PlotData, PlotAnnotation, Trace, plot, ErrorBar, Font, ColorBar, watchplot, watchplots
-export PlotLayoutGrid, PlotLayoutAxis
+export PlotLayoutGrid, PlotLayoutAxis, PlotLayoutColorAxis
 export PlotConfig, PlotLayoutTitle, PlotLayoutLegend, PlotlyLine, PlotDataMarker
 export PlotlyEvents, PlotWithEvents, PlotWithEventsReadOnly
 export plotdata
