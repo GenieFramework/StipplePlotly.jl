@@ -682,6 +682,81 @@ end
 
 #===#
 
+"""
+    PlotLayoutColorAxis()
+
+----------
+# Examples
+----------
+
+```
+julia> PlotLayoutColorAxis(colorscale = "Viridis", cmin = 0, cmax = 10)
+julia> PlotLayoutColorAxis(index = 2, showscale = false)
+```
+
+-----------
+# Properties
+-----------
+* `autocolorscale::Bool` - Determines whether the colorscale is a default palette (`autocolorscale: true`) or the palette determined by `colorscale`. In case `colorscale` is unspecified or `autocolorscale` is true, the default palette will be chosen according to whether numbers in the `color` array are all positive, all negative or mixed. Default: `true`
+* `cauto::Bool` - Determines whether or not the color domain is computed with respect to the input data (here corresponding trace color array(s)) or the bounds set in `cmin` and `cmax`. Defaults to `false` when `cmin` and `cmax` are set by the user. Default: `true`
+* `cmax::Union{Float64,Int}` - Sets the upper bound of the color domain. Value should have the same units as corresponding trace color array(s) and if set, `cmin` must be set as well.
+* `cmid::Union{Float64,Int}` - Sets the mid-point of the color domain by scaling `cmin` and/or `cmax` to be equidistant to this point. Value should have the same units as corresponding trace color array(s). Has no effect when `cauto` is `false`.
+* `cmin::Union{Float64,Int}` - Sets the lower bound of the color domain. Value should have the same units as corresponding trace color array(s) and if set, `cmax` must be set as well.
+* `colorbar::ColorBar` - Check ColorBar documentation for details.
+* `colorscale::Union{Matrix,String}` - Sets the colorscale. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsv, or named color string, or a palette name, e.g. `"Viridis"`.
+* `reversescale::Bool` - Reverses the color mapping if true. If true, `cmin` will correspond to the last color in the array and `cmax` will correspond to the first color. Default: `false`
+* `showscale::Bool` - Determines whether or not a colorbar is displayed for this trace. Default: `true`
+
+#### Important
+
+* `index::Int` - 1, 2, 3 etc. Renders as `layout.coloraxis`, `layout.coloraxis2`, `layout.coloraxis3` etc., which traces reference via `coloraxis = "coloraxis"`, `"coloraxis2"`, ...
+"""
+Base.@kwdef mutable struct PlotLayoutColorAxis
+  autocolorscale::Union{Bool,Nothing} = nothing
+  cauto::Union{Bool,Nothing} = nothing
+  cmax::Union{Float64,Int,Nothing} = nothing
+  cmid::Union{Float64,Int,Nothing} = nothing
+  cmin::Union{Float64,Int,Nothing} = nothing
+  colorbar::Union{ColorBar,Nothing} = nothing
+  colorscale::Union{Matrix,String,Nothing} = nothing
+  reversescale::Union{Bool,Nothing} = nothing
+  showscale::Union{Bool,Nothing} = nothing
+  # needs special treatment
+  index::Int = 1 # 1, 2, 3 etc. for multiple color axes
+end
+
+function Base.show(io::IO, ca::PlotLayoutColorAxis)
+  output = "Layout Color Axis: \n"
+  for f in fieldnames(typeof(ca))
+    prop = getproperty(ca, f)
+    if prop !== nothing
+      output *= "$f = $prop \n"
+    end
+  end
+
+  print(io, output)
+end
+
+function Base.Dict(ca::PlotLayoutColorAxis)
+  trace = Dict{Symbol,Any}()
+  (ca.colorbar !== nothing) && (trace[:colorbar] = Dict(ca.colorbar))
+
+  d = optionals!(trace, ca, [
+    :autocolorscale, :cauto, :cmax, :cmid, :cmin, :colorscale, :reversescale, :showscale])
+  k = Symbol("coloraxis", ca.index > 1 ? "$(ca.index)" : "")
+  Dict(k => d)
+end
+
+function Stipple.render(ca::PlotLayoutColorAxis, fieldname::Union{Symbol,Nothing} = nothing)
+  [Dict(ca)]
+end
+
+function Stipple.render(cav::Vector{PlotLayoutColorAxis}, fieldname::Union{Symbol,Nothing} = nothing)
+  [Dict(ca) for ca in cav]
+end
+
+#===#
+
 Base.@kwdef mutable struct PlotLayoutTitle
   text::Union{String,Nothing} = nothing # ""
   font::Union{Font,Nothing} = nothing # Font()
@@ -1091,6 +1166,7 @@ Base.@kwdef mutable struct PlotLayout
   xaxis::Union{Vector{PlotLayoutAxis},Nothing} = nothing
   yaxis::Union{Vector{PlotLayoutAxis},Nothing} = nothing
   axes::Union{Vector{PlotLayoutAxis},Nothing} = nothing
+  coloraxis::Union{Vector{PlotLayoutColorAxis},Nothing} = nothing
 
   showlegend::Union{Bool,Nothing} = nothing # true
   legend::Union{PlotLayoutLegend,Nothing} = nothing
@@ -1246,6 +1322,12 @@ function Base.Dict(pl::PlotLayout, fieldname::Union{Symbol,Nothing} = nothing)
 
   if pl.axes !== nothing
     for d in Dict.(pl.axes)
+      merge!(layout, d)
+    end
+  end
+
+  if pl.coloraxis !== nothing
+    for d in Dict.(pl.coloraxis)
       merge!(layout, d)
     end
   end

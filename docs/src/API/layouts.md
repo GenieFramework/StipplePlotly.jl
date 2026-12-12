@@ -11,6 +11,7 @@ MCenter
 PlotLayout
 PlotAnnotation
 PlotLayoutAxis
+PlotLayoutColorAxis
 PlotLayoutGeo
 PlotLayoutGrid
 PlotLayoutLegend

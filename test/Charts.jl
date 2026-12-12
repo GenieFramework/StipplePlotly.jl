@@ -35,3 +35,17 @@ end
         end
     end
 end
+
+@testset "Layout color axes" begin
+    ca = PlotLayoutColorAxis(colorscale = "Viridis", cmin = 0, cmax = 10, colorbar = ColorBar(title_text = "z"))
+    @test Dict(ca) == Dict(:coloraxis => Dict{Symbol, Any}(
+        :colorscale => "Viridis", :cmin => 0, :cmax => 10,
+        :colorbar => Dict{Symbol, Any}(:title => Dict{Symbol, Any}(:text => "z"))))
+
+    layout = PlotLayout(coloraxis = [PlotLayoutColorAxis(showscale = false), PlotLayoutColorAxis(index = 2, reversescale = true)])
+    d = render(layout)
+    @test d[:coloraxis] == Dict{Symbol, Any}(:showscale => false)
+    @test d[:coloraxis2] == Dict{Symbol, Any}(:reversescale => true)
+    @test occursin("\"coloraxis2\":{\"reversescale\":true}", json(d))
+    @test !haskey(render(PlotLayout()), :coloraxis)
+end
